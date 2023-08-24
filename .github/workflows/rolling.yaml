@@ -1,0 +1,33 @@
+name: Deploy Main
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  deploy-main:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v3
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Link Cachix 🔌
+        uses: cachix/cachix-action@v12
+        with:
+          name: cosmos
+          authToken: '${{ secrets.COSMOS_CACHE_KEY }}'
+
+      - name: Check 🔎
+        run: |
+          nix flake check --print-build-logs
+
+      - name: Run Shell 🐚
+        run: |
+          nix develop
+
+      - name: Push to FlakeHub ❄️
+        uses: determinatesystems/flakehub-push@main
+        with:
+          rolling: true
+          visibility: "public"
